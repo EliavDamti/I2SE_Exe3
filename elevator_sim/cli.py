@@ -81,7 +81,7 @@ def cmd_serve(args) -> int:
     from .server import serve
 
     cfg = _load(args.config)
-    serve(cfg, host=args.host, port=args.port or cfg.gui.port)
+    serve(cfg, host=args.host, port=args.port or cfg.gui.port, allow_esp32=args.allow_esp32)
     return 0
 
 
@@ -115,6 +115,8 @@ def build_parser() -> argparse.ArgumentParser:
     sv.add_argument("--config", "-c", default="config/default.json")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=None)
+    sv.add_argument("--allow-esp32", action="store_true",
+                    help="let the GUI use the ESP32 at allocation.remote of the served config (disabled by default)")
     sv.set_defaults(func=cmd_serve)
 
     k = sub.add_parser("check-config", help="validate a configuration file")

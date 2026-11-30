@@ -100,10 +100,10 @@ def test_reconnect_after_connection_loss(device):
 
 def test_gui_server_reports_unreachable_device():
     cfg = SimConfig.load("config/small.json")
-    srv = create_server(cfg, port=0, config_dir="config")
+    cfg.allocation.remote.port, cfg.allocation.remote.timeout_s = 1, 0.5
+    srv = create_server(cfg, port=0, config_dir="config", allow_esp32=True)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     d = cfg.to_dict()
-    d["allocation"]["remote"] = {"host": "127.0.0.1", "port": 1, "timeout_s": 0.5}
     req = urllib.request.Request(f"http://127.0.0.1:{srv.server_address[1]}/api/run",
                                  data=json.dumps({"config": d, "algorithm": "esp32"}).encode(), headers={"Content-Type": "application/json"})
     try:
@@ -114,3 +114,48 @@ def test_gui_server_reports_unreachable_device():
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def _post(port, body):
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/api/run", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+def test_gui_server_never_connects_to_an_address_taken_from_a_request():
+    import socket
+    probe = socket.socket()
+    probe.bind(("127.0.0.1", 0))
+    probe.listen(5)
+    probe.settimeout(0.5)
+    cfg = SimConfig.load("config/small.json")
+    cfg.allocation.remote.port, cfg.allocation.remote.timeout_s = 1, 0.5
+    for allow in (False, True):
+        srv = create_server(cfg, port=0, config_dir="config", allow_esp32=allow)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        d = cfg.to_dict()
+        d["allocation"]["remote"] = {"host": "127.0.0.1", "port": probe.getsockname()[1], "timeout_s": 0.5}
+        status, data = _post(srv.server_address[1], {"config": d, "algorithm": "esp32"})
+        assert status in (400, 502)
+        assert "127.0.0.1" not in json.dumps(data)
+        srv.shutdown()
+        srv.server_close()
+    with pytest.raises(socket.timeout):
+        probe.accept()
+    probe.close()
+
+
+def test_esp32_is_disabled_unless_the_operator_enables_it():
+    cfg = SimConfig.load("config/small.json")
+    srv = create_server(cfg, port=0, config_dir="config")
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = srv.server_address[1]
+    presets = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/presets").read())
+    assert "esp32" not in presets["algorithms"]
+    status, data = _post(port, {"config": cfg.to_dict(), "algorithm": "esp32"})
+    assert status == 400 and "disabled" in data["error"]
+    srv.shutdown()
+    srv.server_close()

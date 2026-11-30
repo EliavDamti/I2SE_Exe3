@@ -21,9 +21,8 @@
 #ifndef AP_SSID
 #define AP_SSID "ELEV-DISPATCH"
 #endif
-#ifndef AP_PASS
-#define AP_PASS "elevator123"
-#endif
+// Access-point password: define AP_PASS in secrets.h, otherwise it is derived from the board's MAC address
+// and printed on the serial console at boot.
 
 static unsigned long clock_us() { return micros(); }
 
@@ -53,9 +52,17 @@ static void start_network() {
   }
   Serial.println("Wi-Fi join failed, falling back to access point");
 #endif
+#ifdef AP_PASS
+  const char* ap_pass = AP_PASS;
+#else
+  char generated[17];
+  const uint64_t mac = ESP.getEfuseMac();
+  snprintf(generated, sizeof(generated), "%08lx", static_cast<unsigned long>((mac ^ (mac >> 24)) & 0xffffffffUL));
+  const char* ap_pass = generated;
+#endif
   WiFi.mode(WIFI_AP);
-  WiFi.softAP(AP_SSID, AP_PASS);
-  Serial.printf("Access point '%s' (password '%s'). Dispatcher at %s:%d\n", AP_SSID, AP_PASS, WiFi.softAPIP().toString().c_str(), TCP_PORT);
+  WiFi.softAP(AP_SSID, ap_pass);
+  Serial.printf("Access point '%s' (password '%s'). Dispatcher at %s:%d\n", AP_SSID, ap_pass, WiFi.softAPIP().toString().c_str(), TCP_PORT);
 }
 
 static void reply(const char* text) {

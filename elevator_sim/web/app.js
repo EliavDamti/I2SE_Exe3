@@ -105,8 +105,6 @@ function wireForm() {
   $("parking").addEventListener("change", () => { cfg.allocation.parking.policy = $("parking").value; syncForm(); });
   $("wNew").addEventListener("change", () => { cfg.allocation.weights.new_passenger = parseFloat($("wNew").value) || 0; syncForm(); });
   $("wOld").addEventListener("change", () => { cfg.allocation.weights.existing_passengers = parseFloat($("wOld").value) || 0; syncForm(); });
-  $("espHost").addEventListener("change", () => { cfg.allocation.remote.host = $("espHost").value.trim(); syncForm(); });
-  $("espPort").addEventListener("change", () => { cfg.allocation.remote.port = parseInt($("espPort").value, 10) || 5055; syncForm(); });
   $("intensity").addEventListener("input", () => { $("intensityVal").textContent = parseFloat($("intensity").value).toFixed(2).replace(/0$/, "") + "x"; });
   $("applyJson").addEventListener("click", () => {
     try { cfg = JSON.parse($("json").value); syncForm(); banner("JSON applied.", "info"); setTimeout(() => banner(""), 1500); }

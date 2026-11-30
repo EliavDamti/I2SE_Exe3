@@ -40,8 +40,9 @@
           <label class="field"><span>Weight: existing</span><input id="wOld" type="number" min="0" step="0.1"></label>
         </div>
         <div class="grid2" id="espBox" hidden>
-          <label class="field"><span>ESP32 host</span><input id="espHost" type="text"></label>
-          <label class="field"><span>ESP32 port</span><input id="espPort" type="number"></label>
+          <label class="field"><span>ESP32 host</span><input id="espHost" type="text" disabled></label>
+          <label class="field"><span>ESP32 port</span><input id="espPort" type="number" disabled></label>
+          <small class="hint">The device address is fixed when the server starts (<code>--allow-esp32</code>).</small>
         </div>
       </section>
       <section>

@@ -70,12 +70,12 @@ pio run -t upload                 # build and flash
 pio device monitor                # shows the IP address and every ALLOC -> RES
 ```
 
-* No `secrets.h`: the board opens the access point `ELEV-DISPATCH` (password `elevator123`); join it from the PC and use host `192.168.4.1`.
+* No `secrets.h`: the board opens the access point `ELEV-DISPATCH` (its password is derived from the board's MAC and printed on the serial console, or set `AP_PASS` in `secrets.h`); join it from the PC and use host `192.168.4.1`.
 * With `include/secrets.h` (`WIFI_SSID`, `WIFI_PASS`): the board joins your network; use the IP printed on the serial monitor. If joining fails it falls back to the access point.
 
 ```bash
 python -m elevator_sim run -c config/default.json -a esp32 --host 192.168.4.1
-# or in the GUI: Allocator = esp32, enter host/port
+# or in the GUI: start it with `python -m elevator_sim serve --allow-esp32` (the device address comes from allocation.remote in the served config; the GUI cannot change it)
 ```
 
 The run then uses the ESP32 for **every** allocation decision; `metrics.json` contains the round-trip latency (`alloc_latency_ms`).

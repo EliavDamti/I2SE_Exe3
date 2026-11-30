@@ -181,38 +181,91 @@ class SimConfig:
 
     def validate(self) -> None:
         b, e, s, t, a = self.building, self.elevators, self.simulation, self.traffic, self.allocation
-        _require(b.floors >= 2, "building.floors", "must be >= 2")
-        _require(b.floor_height_m > 0, "building.floor_height_m", "must be > 0")
+        _require_types(self)
+        _in_range(b.floors, 2, MAX_FLOORS, "building.floors", int)
+        _in_range(b.floor_height_m, 0.5, 20, "building.floor_height_m")
         _require(0 <= b.lobby_floor < b.floors, "building.lobby_floor", "must be a valid floor")
-        _require(e.count >= 1, "elevators.count", "must be >= 1")
-        _require(e.capacity >= 1, "elevators.capacity", "must be >= 1")
-        _require(e.max_speed_mps > 0, "elevators.max_speed_mps", "must be > 0")
-        _require(e.acceleration_mps2 > 0, "elevators.acceleration_mps2", "must be > 0")
-        _require(e.door_open_s >= 0, "elevators.door_open_s", "must be >= 0")
-        _require(e.door_close_s >= 0, "elevators.door_close_s", "must be >= 0")
-        _require(e.passenger_transfer_s > 0, "elevators.passenger_transfer_s", "must be > 0")
+        _in_range(e.count, 1, MAX_CARS, "elevators.count", int)
+        _in_range(e.capacity, 1, MAX_CAPACITY, "elevators.capacity", int)
+        _in_range(e.max_speed_mps, 0.1, 20, "elevators.max_speed_mps")
+        _in_range(e.acceleration_mps2, 0.1, 10, "elevators.acceleration_mps2")
+        _in_range(e.door_open_s, 0, 60, "elevators.door_open_s")
+        _in_range(e.door_close_s, 0, 60, "elevators.door_close_s")
+        _in_range(e.passenger_transfer_s, 0.1, 30, "elevators.passenger_transfer_s")
         if e.start_floors is not None:
             _require(len(e.start_floors) == e.count, "elevators.start_floors", "length must equal elevators.count")
             for i, f in enumerate(e.start_floors):
-                _require(isinstance(f, int) and 0 <= f < b.floors, f"elevators.start_floors[{i}]", "must be a valid floor")
-        _require(s.duration_s > 0, "simulation.duration_s", "must be > 0")
-        _require(0 < s.time_step_s <= 1.0, "simulation.time_step_s", "must be in (0, 1]")
-        _require(s.max_drain_s >= 0, "simulation.max_drain_s", "must be >= 0")
-        _require(t.time_resolution_s > 0, "traffic.time_resolution_s", "must be > 0")
+                _require(type(f) is int and 0 <= f < b.floors, f"elevators.start_floors[{i}]", "must be a valid floor")
+        _in_range(s.duration_s, 1, MAX_DURATION_S, "simulation.duration_s")
+        _in_range(s.time_step_s, 0.01, 1.0, "simulation.time_step_s")
+        _in_range(s.max_drain_s, 0, MAX_DURATION_S, "simulation.max_drain_s")
+        _in_range(s.seed, -2**31, 2**31, "simulation.seed", int)
+        _in_range(t.seed, -2**31, 2**31, "traffic.seed", int)
+        _in_range(t.time_resolution_s, 0.001, 60, "traffic.time_resolution_s")
         _require(t.floor_popularity.type in POPULARITY_TYPES, "traffic.floor_popularity.type", f"one of {POPULARITY_TYPES}")
+        _in_range(t.floor_popularity.zipf_exponent, 0, 5, "traffic.floor_popularity.zipf_exponent")
+        _require(len(t.phases) <= MAX_PHASES, "traffic.phases", f"at most {MAX_PHASES} phases")
         for i, p in enumerate(t.phases):
             pre = f"traffic.phases[{i}]"
+            _in_range(p.start_s, 0, MAX_DURATION_S * 4, pre + ".start_s")
+            _in_range(p.end_s, 0, MAX_DURATION_S * 4, pre + ".end_s")
             _require(p.end_s > p.start_s >= 0, pre, "needs 0 <= start_s < end_s")
-            _require(p.rate_per_min >= 0, pre + ".rate_per_min", "must be >= 0")
-            for k in p.mix:
+            _in_range(p.rate_per_min, 0, MAX_RATE_PER_MIN, pre + ".rate_per_min")
+            _require(isinstance(p.mix, dict), pre + ".mix", "expected an object")
+            for k, v in p.mix.items():
                 _require(k in MIX_KEYS, pre + ".mix", f"unknown key '{k}', use {MIX_KEYS}")
-            _require(all(v >= 0 for v in p.mix.values()) and sum(p.mix.values()) > 0, pre + ".mix", "weights must be >= 0 with a positive sum")
+                _in_range(v, 0, 1e6, pre + f".mix.{k}")
+            _require(sum(p.mix.values()) > 0, pre + ".mix", "weights must have a positive sum")
         _require(a.algorithm in ALGORITHMS, "allocation.algorithm", f"one of {ALGORITHMS}")
-        _require(a.weights.new_passenger >= 0 and a.weights.existing_passengers >= 0, "allocation.weights", "must be >= 0")
-        _require(a.max_plan_stops >= 2 and a.max_plan_stops <= 64, "allocation.max_plan_stops", "must be in [2, 64]")
+        _in_range(a.weights.new_passenger, 0, 1e6, "allocation.weights.new_passenger")
+        _in_range(a.weights.existing_passengers, 0, 1e6, "allocation.weights.existing_passengers")
+        _in_range(a.max_plan_stops, 2, 64, "allocation.max_plan_stops", int)
         _require(a.parking.policy in PARKING_POLICIES, "allocation.parking.policy", f"one of {PARKING_POLICIES}")
-        _require(a.parking.adaptive_memory_requests >= 1, "allocation.parking.adaptive_memory_requests", "must be >= 1")
+        _in_range(a.parking.adaptive_memory_requests, 1, 100000, "allocation.parking.adaptive_memory_requests", int)
+        _require(isinstance(a.remote.host, str) and 0 < len(a.remote.host) <= 253, "allocation.remote.host", "must be a host name")
+        _in_range(a.remote.port, 1, 65535, "allocation.remote.port", int)
+        _in_range(a.remote.timeout_s, 0.05, 30, "allocation.remote.timeout_s")
+        _in_range(self.gui.frame_interval_s, 0.01, 60, "gui.frame_interval_s")
+        _in_range(self.gui.port, 0, 65535, "gui.port", int)
         _require(self.gui.frame_interval_s >= s.time_step_s, "gui.frame_interval_s", "must be >= simulation.time_step_s")
+
+    def expected_requests(self) -> float:
+        """Expected number of generated requests (used to bound the work a configuration can ask for)."""
+        d = self.simulation.duration_s
+        return sum(p.rate_per_min * max(0.0, min(p.end_s, d) - p.start_s) / 60.0 for p in self.traffic.phases)
+
+
+MAX_FLOORS = 200
+MAX_CARS = 32
+MAX_CAPACITY = 64
+MAX_PHASES = 50
+MAX_RATE_PER_MIN = 600.0
+MAX_DURATION_S = 24 * 3600.0
+
+
+def _is_number(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
+
+
+def _in_range(v: Any, lo: float, hi: float, path: str, kind=None) -> None:
+    if kind is int:
+        ok = isinstance(v, int) and not isinstance(v, bool)
+    else:
+        ok = _is_number(v)
+    if not ok:
+        raise ConfigError(f"{path}: must be {'an integer' if kind is int else 'a number'}")
+    if not (lo <= v <= hi):
+        raise ConfigError(f"{path}: must be in [{lo:g}, {hi:g}]")
+
+
+def _require_types(cfg: "SimConfig") -> None:
+    for sec in ("meta", "building", "elevators", "simulation", "traffic", "allocation", "gui"):
+        _require(is_dataclass(getattr(cfg, sec)), sec, "expected an object")
+    _require(isinstance(cfg.meta.name, str) and len(cfg.meta.name) <= 200, "meta.name", "must be a string of at most 200 characters")
+    _require(isinstance(cfg.meta.description, str) and len(cfg.meta.description) <= 2000, "meta.description", "must be a string of at most 2000 characters")
+    _require(isinstance(cfg.simulation.drain, bool), "simulation.drain", "must be true or false")
+    if cfg.elevators.start_floors is not None:
+        _require(isinstance(cfg.elevators.start_floors, list), "elevators.start_floors", "must be a list")
 
 
 def _require(cond: bool, path: str, msg: str) -> None:
