@@ -10,6 +10,7 @@ replay.json     - everything the GUI needs to animate the run
 from __future__ import annotations
 
 import csv
+import io
 import json
 import os
 from typing import Dict
@@ -24,20 +25,40 @@ def _num(x, nd=3) -> str:
 
 def write_allocation_csv(path: str, result: SimResult) -> None:
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
-        w.writerow(["time", "src", "dst", "elevator_id", "pickup_time", "dropoff_time", "wait_s", "ride_s", "journey_s"])
-        for r in result.requests:
-            q = r.request
-            w.writerow([_fmt(q.time), q.src, q.dst, "" if r.car_id is None else r.car_id,
-                        _num(r.pickup_time), _num(r.dropoff_time), _num(r.wait), _num(r.ride), _num(r.journey)])
+        _allocation_rows(fh, result)
+
+
+def allocation_csv_text(result: SimResult) -> str:
+    buf = io.StringIO(newline="")
+    _allocation_rows(buf, result)
+    return buf.getvalue()
+
+
+def stops_csv_text(result: SimResult) -> str:
+    buf = io.StringIO(newline="")
+    _stops_rows(buf, result)
+    return buf.getvalue()
+
+
+def _allocation_rows(fh, result: SimResult) -> None:
+    w = csv.writer(fh)
+    w.writerow(["time", "src", "dst", "elevator_id", "pickup_time", "dropoff_time", "wait_s", "ride_s", "journey_s"])
+    for r in result.requests:
+        q = r.request
+        w.writerow([_fmt(q.time), q.src, q.dst, "" if r.car_id is None else r.car_id,
+                    _num(r.pickup_time), _num(r.dropoff_time), _num(r.wait), _num(r.ride), _num(r.journey)])
 
 
 def write_stops_csv(path: str, result: SimResult) -> None:
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
-        w.writerow(["time", "elevator_id", "floor", "pickups", "drops", "load_after"])
-        for s in sorted(result.stops, key=lambda s: (s.time, s.car_id)):
-            w.writerow([_num(s.time), s.car_id, s.floor, " ".join(map(str, s.pickups)), " ".join(map(str, s.drops)), s.load_after])
+        _stops_rows(fh, result)
+
+
+def _stops_rows(fh, result: SimResult) -> None:
+    w = csv.writer(fh)
+    w.writerow(["time", "elevator_id", "floor", "pickups", "drops", "load_after"])
+    for s in sorted(result.stops, key=lambda s: (s.time, s.car_id)):
+        w.writerow([_num(s.time), s.car_id, s.floor, " ".join(map(str, s.pickups)), " ".join(map(str, s.drops)), s.load_after])
 
 
 def replay_dict(result: SimResult) -> Dict:

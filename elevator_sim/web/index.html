@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Elevator Dispatch Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect x=%274%27 y=%272%27 width=%2716%27 height=%2720%27 rx=%272%27 fill=%27none%27 stroke=%27%234cc9f0%27 stroke-width=%272%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9l3-3 3 3M9 15l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h1>Elevator Dispatch Lab</h1><p id="scenarioName">destination-dispatch simulator</p></div>
+    </div>
+    <div class="actions">
+      <label class="field inline"><span>Scenario</span><select id="preset"></select></label>
+      <label class="field inline"><span>Allocator</span><select id="algorithm"></select></label>
+      <button id="runBtn" class="primary">Run simulation</button>
+      <button id="compareBtn">Compare allocators</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="layout">
+    <aside class="panel side">
+      <section>
+        <h2>Building and cars</h2>
+        <div class="grid2" id="quickParams"></div>
+        <label class="field"><span>Traffic intensity <b id="intensityVal">1.0x</b></span>
+          <input id="intensity" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+      </section>
+      <section>
+        <h2>Allocation</h2>
+        <div class="grid2">
+          <label class="field"><span>Idle parking</span>
+            <select id="parking"><option>stay</option><option>lobby</option><option>spread</option><option>adaptive</option></select></label>
+          <label class="field"><span>Weight: new</span><input id="wNew" type="number" min="0" step="0.1"></label>
+          <label class="field"><span>Weight: existing</span><input id="wOld" type="number" min="0" step="0.1"></label>
+        </div>
+        <div class="grid2" id="espBox" hidden>
+          <label class="field"><span>ESP32 host</span><input id="espHost" type="text"></label>
+          <label class="field"><span>ESP32 port</span><input id="espPort" type="number"></label>
+        </div>
+      </section>
+      <section>
+        <h2>Requests</h2>
+        <p class="hint">Generated from the traffic section of the JSON, or upload a <code>time,src,dst</code> list.</p>
+        <div class="row">
+          <label class="file"><input id="reqFile" type="file" accept=".csv,.json,.txt"><span>Upload list</span></label>
+          <button id="clearReq" class="ghost" hidden>Use generator</button>
+        </div>
+        <div id="reqInfo" class="hint"></div>
+      </section>
+      <section>
+        <details>
+          <summary>Simulation JSON</summary>
+          <textarea id="json" spellcheck="false" rows="16"></textarea>
+          <div class="row"><button id="applyJson">Apply JSON</button><button id="dlConfig" class="ghost">Download</button></div>
+        </details>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <div class="panel viz">
+        <div class="vizhead">
+          <div class="clock"><span id="clock">00:00</span><small id="clockSub">no run yet</small></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="canvaswrap" id="canvasWrap">
+          <canvas id="building"></canvas>
+          <div id="empty" class="empty">
+            <h3>Press <em>Run simulation</em></h3>
+            <p>The simulator generates a time-based list of calls, allocates every call to a car online and animates the result here.</p>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="play" class="primary round" aria-label="Play / pause" disabled>Play</button>
+          <input id="timeline" type="range" min="0" max="1000" value="0" disabled>
+          <label class="field inline"><span>Speed</span>
+            <select id="speed"><option value="1">1x</option><option value="2">2x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="30">30x</option><option value="60">60x</option></select></label>
+        </div>
+        <canvas id="spark" height="46"></canvas>
+      </div>
+
+      <div class="panel info">
+        <div class="kpis" id="kpis"></div>
+        <div class="feedwrap">
+          <h2>Kiosk display - latest calls</h2>
+          <ul id="feed" class="feed"></ul>
+        </div>
+      </div>
+
+      <div class="panel results" id="results" hidden>
+        <div class="resulthead">
+          <h2 id="resultTitle">Results</h2>
+          <div class="row" id="downloads"></div>
+        </div>
+        <div id="resultBody"></div>
+      </div>
+
+      <div class="panel results" id="compare" hidden>
+        <div class="resulthead"><h2>Allocator comparison</h2><span class="hint" id="cmpInfo"></span></div>
+        <div id="cmpBars"></div>
+        <div class="tablewrap"><table id="cmpTable"></table></div>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
