@@ -18,6 +18,7 @@ let presets = [];
 let algorithms = [];
 let uploaded = null;
 let replay = null;
+let ranWith = null;
 let idx = null;
 let playing = false;
 let tNow = 0;
@@ -85,6 +86,10 @@ function syncForm() {
   $("espBox").hidden = cfg.allocation.algorithm !== "esp32";
   $("json").value = JSON.stringify(cfg, null, 2);
   $("scenarioName").textContent = cfg.meta.name + (cfg.meta.description ? " - " + cfg.meta.description : "");
+  if (replay) {
+    const stale = ranWith !== JSON.stringify(cfg);
+    $("resultTitle").textContent = `Results - ${replay.algorithm} on "${replay.config.meta.name}"` + (stale ? " (outdated - press Run)" : "");
+  }
 }
 
 function scaledConfig() {
@@ -144,8 +149,10 @@ async function runSim() {
   $("compare").hidden = true;
   busy($("runBtn"), true, "Simulating");
   try {
+    const sent = JSON.stringify(cfg);
     const data = await api("/api/run", { config: scaledConfig(), algorithm: $("algorithm").value, requests: uploaded });
     loadReplay(data);
+    ranWith = sent;
     if (data.timed_out) banner("Some passengers were not delivered before the simulation limit.");
   } catch (e) { banner(e.message); window.scrollTo({ top: 0, behavior: "smooth" }); }
   finally { busy($("runBtn"), false); }
