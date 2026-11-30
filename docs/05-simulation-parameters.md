@@ -45,7 +45,7 @@ Units: seconds, metres, metres/second, floors counted from 0 (ground floor).
 |-----|---------|-------------|
 | `seed` | 42 | RNG seed - the same JSON always produces the same request list |
 | `time_resolution_s` | 0.1 | Request times are rounded to this grid (aligned with the simulation step) |
-| `floor_popularity.type` | `"uniform"` | `uniform` or `zipf` (weights `1/rank^s` over non-lobby floors, lowest floor = rank 1 ... see below) |
+| `floor_popularity.type` | `"uniform"` | `uniform` or `zipf` (weight of floor `f` is `1/|f - lobby|^s`) |
 | `floor_popularity.zipf_exponent` | 1.0 | `s` of the Zipf law |
 | `phases[]` | one 10/min phase | List of traffic phases (below), non-overlapping is *not* required - rates add up |
 
@@ -60,7 +60,7 @@ Units: seconds, metres, metres/second, floors counted from 0 (ground floor).
 | `mix.down` | Fraction of trips *upper floor -> lobby* (down-peak) |
 | `mix.inter` | Fraction of trips between two non-lobby floors |
 
-(Weights are normalised.) Zipf popularity ranks floors by distance from the lobby: popular floors are the lower ones; it models restaurants/shops near the entrance.
+(Weights are normalised.) Zipf popularity makes floors close to the lobby more popular (restaurants/shops near the entrance).
 
 ## `allocation`
 | Key | Default | Description |
@@ -81,3 +81,23 @@ Units: seconds, metres, metres/second, floors counted from 0 (ground floor).
 
 ## Example
 See [`config/default.json`](../config/default.json). Other scenarios: `small.json` (quick demo), `morning_rush.json`, `lunch.json`, `down_peak.json`.
+
+## Time-based request list (ToDo 7)
+
+A request list is a CSV file, one request per line, sorted by time:
+
+```
+time,src,dst
+1,16,0
+12.1,9,5
+35.4,0,14
+```
+
+* `time` - call time in seconds from the start of the simulation (rounded to `traffic.time_resolution_s`),
+* `src` - floor where the passenger stands, `dst` - requested destination floor (`src != dst`).
+
+(`.json` files with a list of `{"time","src","dst"}` objects or `[time, src, dst]` triples are accepted as well. Lines starting with `#` are comments.)
+
+**Auto-generator**: `elevator-sim generate --config config/default.json --out requests.csv [--seed N]` reads the `traffic` section (and
+`building`, `simulation.duration_s`) and writes such a file; it is deterministic for a given JSON. The simulator can use it
+(`elevator-sim run --requests requests.csv`) or generate on the fly.
