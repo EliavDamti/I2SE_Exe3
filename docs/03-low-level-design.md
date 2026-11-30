@@ -180,6 +180,6 @@ passengers at the same floor, `CLOSING` cannot be interrupted.)
 
 * **Request list**: `time,src,dst` (CSV).
 * **Allocation output**: `time,src,dst,elevator_id,pickup_time,dropoff_time,wait_s,ride_s,journey_s`.
-* **Stops output**: `time,elevator_id,floor,action,req_ids` (a line per stop).
+* **Stops output**: `time,elevator_id,floor,pickups,drops,load_after` (one line per car stop; `pickups`/`drops` are space-separated request ids = line numbers of the request list).
 * **Config**: JSON ([05](05-simulation-parameters.md)).
 * **ESP protocol**: see [07-esp32-firmware.md](07-esp32-firmware.md).
