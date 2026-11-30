@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "name": "small-demo",
+    "description": "10 floors, 2 cars, 5 minutes - quick demo and tests."
+  },
+  "building": {
+    "floors": 10,
+    "floor_height_m": 3.0,
+    "lobby_floor": 0
+  },
+  "elevators": {
+    "count": 2,
+    "capacity": 6,
+    "max_speed_mps": 2.5,
+    "acceleration_mps2": 1.0,
+    "door_open_s": 2.0,
+    "door_close_s": 2.0,
+    "passenger_transfer_s": 1.0,
+    "start_floors": null
+  },
+  "simulation": {
+    "duration_s": 300,
+    "time_step_s": 0.1,
+    "drain": true,
+    "max_drain_s": 600,
+    "seed": 1
+  },
+  "traffic": {
+    "seed": 42,
+    "time_resolution_s": 0.1,
+    "floor_popularity": {
+      "type": "uniform",
+      "zipf_exponent": 1.0
+    },
+    "phases": [
+      {
+        "name": "mixed",
+        "start_s": 0,
+        "end_s": 300,
+        "rate_per_min": 10,
+        "mix": {
+          "up": 0.4,
+          "down": 0.3,
+          "inter": 0.3
+        }
+      }
+    ]
+  },
+  "allocation": {
+    "algorithm": "insertion",
+    "weights": {
+      "new_passenger": 1.0,
+      "existing_passengers": 1.0
+    },
+    "max_plan_stops": 24,
+    "parking": {
+      "policy": "adaptive",
+      "adaptive_memory_requests": 60
+    },
+    "remote": {
+      "host": "192.168.4.1",
+      "port": 5055,
+      "timeout_s": 2.0
+    }
+  },
+  "gui": {
+    "frame_interval_s": 0.5,
+    "port": 48721
+  }
+}

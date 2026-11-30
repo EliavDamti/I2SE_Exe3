@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "name": "office-tower-mixed-day",
+    "description": "20 floors, 4 cars, 30 minutes: light traffic, morning up-peak, then mixed inter-floor traffic."
+  },
+  "building": {
+    "floors": 20,
+    "floor_height_m": 3.0,
+    "lobby_floor": 0
+  },
+  "elevators": {
+    "count": 4,
+    "capacity": 8,
+    "max_speed_mps": 2.5,
+    "acceleration_mps2": 1.0,
+    "door_open_s": 2.0,
+    "door_close_s": 2.0,
+    "passenger_transfer_s": 1.0,
+    "start_floors": null
+  },
+  "simulation": {
+    "duration_s": 1800,
+    "time_step_s": 0.1,
+    "drain": true,
+    "max_drain_s": 3600,
+    "seed": 1
+  },
+  "traffic": {
+    "seed": 42,
+    "time_resolution_s": 0.1,
+    "floor_popularity": { "type": "uniform", "zipf_exponent": 1.0 },
+    "phases": [
+      { "name": "quiet", "start_s": 0, "end_s": 300, "rate_per_min": 6,
+        "mix": { "up": 0.4, "down": 0.3, "inter": 0.3 } },
+      { "name": "morning-up-peak", "start_s": 300, "end_s": 1200, "rate_per_min": 18,
+        "mix": { "up": 0.8, "down": 0.05, "inter": 0.15 } },
+      { "name": "mixed", "start_s": 1200, "end_s": 1800, "rate_per_min": 12,
+        "mix": { "up": 0.25, "down": 0.25, "inter": 0.5 } }
+    ]
+  },
+  "allocation": {
+    "algorithm": "insertion",
+    "weights": { "new_passenger": 1.0, "existing_passengers": 1.0 },
+    "max_plan_stops": 24,
+    "parking": { "policy": "adaptive", "adaptive_memory_requests": 60 },
+    "remote": { "host": "192.168.4.1", "port": 5055, "timeout_s": 2.0 }
+  },
+  "gui": {
+    "frame_interval_s": 0.5,
+    "port": 48721
+  }
+}

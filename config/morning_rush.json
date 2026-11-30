@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "name": "morning-rush",
+    "description": "Heavy up-peak: most trips start in the lobby."
+  },
+  "building": {
+    "floors": 20,
+    "floor_height_m": 3.0,
+    "lobby_floor": 0
+  },
+  "elevators": {
+    "count": 4,
+    "capacity": 8,
+    "max_speed_mps": 2.5,
+    "acceleration_mps2": 1.0,
+    "door_open_s": 2.0,
+    "door_close_s": 2.0,
+    "passenger_transfer_s": 1.0,
+    "start_floors": null
+  },
+  "simulation": {
+    "duration_s": 900,
+    "time_step_s": 0.1,
+    "drain": true,
+    "max_drain_s": 3600,
+    "seed": 1
+  },
+  "traffic": {
+    "seed": 42,
+    "time_resolution_s": 0.1,
+    "floor_popularity": {
+      "type": "uniform",
+      "zipf_exponent": 1.0
+    },
+    "phases": [
+      {
+        "name": "up-peak",
+        "start_s": 0,
+        "end_s": 900,
+        "rate_per_min": 20,
+        "mix": {
+          "up": 0.9,
+          "down": 0.02,
+          "inter": 0.08
+        }
+      }
+    ]
+  },
+  "allocation": {
+    "algorithm": "insertion",
+    "weights": {
+      "new_passenger": 1.0,
+      "existing_passengers": 1.0
+    },
+    "max_plan_stops": 24,
+    "parking": {
+      "policy": "adaptive",
+      "adaptive_memory_requests": 60
+    },
+    "remote": {
+      "host": "192.168.4.1",
+      "port": 5055,
+      "timeout_s": 2.0
+    }
+  },
+  "gui": {
+    "frame_interval_s": 0.5,
+    "port": 48721
+  }
+}

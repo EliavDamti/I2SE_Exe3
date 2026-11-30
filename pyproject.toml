@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "elevator-sim"
+version = "1.0.0"
+description = "Smart elevator (destination dispatch) simulator, allocation method and ESP32 link"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+elevator-sim = "elevator_sim.cli:main"
+
+[tool.setuptools]
+packages = ["elevator_sim", "elevator_sim.allocators"]
+
+[tool.setuptools.package-data]
+elevator_sim = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
