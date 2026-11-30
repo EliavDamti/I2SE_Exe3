@@ -105,7 +105,7 @@ Idle cars should wait where the next call is likely. Policies (simulator side, c
 | `stay` | stay where the last stop was |
 | `lobby` | return to the lobby floor |
 | `spread` | idle cars are spread evenly along the building |
-| `adaptive` | learn *where calls originate*: an exponentially forgetting histogram `w[f]` of call sources (`w <- lambda*w + onehot(src)` with `lambda = 1 - 1/memory`); an idle car parks at the floor that minimises the expected distance `sum_g w[g] * min(|g - f|, |g - c|)` over `c` = final floors of the other cars. Up-peak -> cars gather in the lobby, down-peak -> cars spread to upper floors. |
+| `adaptive` | learn *where calls originate*: an exponentially forgetting histogram `w[f]` of call sources (`w <- lambda*w + onehot(src)` with `lambda = 1 - 1/memory`). An idle car parks at the floor `f` that minimises the expected delay of the next call `sum_g w[g] * (T(d_g) + tau / m_g)`, where the other cars stay at their final floors, `d_g` is the distance from `g` to the nearest car, `T` the travel time, `m_g` the number of cars parked at that nearest floor and `tau` a service-interference constant (`2*(door_open + transfer)`): calls that arrive together queue at one car, so several cars at a hot floor are worth more than one. Up-peak -> cars gather in the lobby; uniformly spread demand (down-peak) -> cars spread over the building. |
 
 Parking trips are not part of the plan seen by the dispatcher: a new assignment cancels the parking trip, and a car heading to its parking
 floor is treated like any moving car.

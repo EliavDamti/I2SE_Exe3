@@ -33,7 +33,6 @@ classDiagram
   class Planner {
     +evaluate(snapshot, stops) Evaluation
     +best_insertion(snapshot, request) Assignment
-    +car_cost(snapshot, request) 
   }
   class Allocator { <<abstract>> +allocate(now, request, snapshots) Assignment }
   class InsertionAllocator
@@ -41,7 +40,7 @@ classDiagram
   class RoundRobinAllocator
   class RandomAllocator
   class LeastLoadedAllocator
-  class RemoteAllocator { +connect(host, port) +close() }
+  class RemoteAllocator { +close() +device_micros }
   class Elevator {
     +int car_id
     +Phase phase
@@ -116,7 +115,7 @@ Constructor: `Planner(PlannerParams)` where params are floors, floor height, `v_
 ### `Allocator` (`allocators/base.py`)
 `allocate(now, request, snapshots) -> Assignment | None`. `None` = nothing feasible now (request stays pending and is retried).
 Implementations: `InsertionAllocator` (proposed), `NearestCarAllocator`, `RoundRobinAllocator`, `RandomAllocator(seed)`,
-`LeastLoadedAllocator`, `RemoteAllocator(host, port, timeout)`.
+`LeastLoadedAllocator`, `RemoteAllocator(cfg, host=None, port=None, timeout=None)`.
 `make_allocator(cfg)` is the factory (`allocation.algorithm`).
 
 ### `Elevator` (`elevator.py`)

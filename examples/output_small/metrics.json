@@ -1,0 +1,49 @@
+{
+  "requests": 32,
+  "served": 32,
+  "unserved": 0,
+  "total_journey_s": 929.628,
+  "journey_s": {
+    "mean": 29.051,
+    "median": 24.581,
+    "p95": 56.358,
+    "max": 72.16
+  },
+  "wait_s": {
+    "mean": 15.395,
+    "median": 12.282,
+    "p95": 39.829,
+    "max": 50.161
+  },
+  "ride_s": {
+    "mean": 13.656,
+    "median": 12.9,
+    "p95": 22.523,
+    "max": 25.6
+  },
+  "makespan_s": 316.764,
+  "end_time_s": 330.9,
+  "total_distance_m": 582.0,
+  "total_stops": 49,
+  "cars": [
+    {
+      "car_id": 0,
+      "distance_m": 300.0,
+      "stops": 23,
+      "passengers": 15,
+      "busy_fraction": 0.9066
+    },
+    {
+      "car_id": 1,
+      "distance_m": 282.0,
+      "stops": 26,
+      "passengers": 17,
+      "busy_fraction": 0.9535
+    }
+  ],
+  "alloc_latency_ms": {
+    "mean": 0.0273,
+    "max": 0.0436
+  },
+  "timed_out": false
+}

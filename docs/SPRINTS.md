@@ -14,7 +14,7 @@ history of the project.
 | 5 | Simulator core + outputs + tests | 8 (engine), 9, 10 | Physics/elevator state machine, building loop, baselines, CSV outputs, [test strategy](06-testing-strategy.md) and test-suite |
 | 6 | Simulation GUI | 8 (GUI) | Web GUI: live animation, comparison of allocators, parameter editor |
 | 7 | ESP32 dispatcher | 11 | Portable C++ dispatcher, ESP32 firmware (Wi-Fi), PC link, host emulator, conformance tests ([doc](07-esp32-firmware.md)) |
-| 8 | Evaluation and conclusion | 12 | Experiments over scenarios, [results](08-results.md), final README |
+| 8 | Evaluation and conclusion | 12 | Experiments over scenarios (`scripts/run_experiments.py`), [results](08-results.md), final README |
 
 ## Working agreements
 

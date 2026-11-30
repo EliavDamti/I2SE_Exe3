@@ -153,9 +153,22 @@ def test_insertion_beats_naive_allocators(config):
         assert ins < res[other].metrics["journey_s"]["mean"], f"insertion not better than {other}"
 
 
-def test_parking_policy_adaptive_not_worse_than_stay_in_up_peak():
-    cfg = SimConfig.load("config/morning_rush.json").with_overrides(simulation={"duration_s": 600})
-    reqs = generate_requests(cfg)
-    stay = run_one(cfg.with_overrides(allocation={"parking": {"policy": "stay"}}), reqs, record_frames=False)
-    adaptive = run_one(cfg.with_overrides(allocation={"parking": {"policy": "adaptive"}}), reqs, record_frames=False)
-    assert adaptive.metrics["journey_s"]["mean"] <= stay.metrics["journey_s"]["mean"] * 1.02
+def _light(scn, policy, seed):
+    base = SimConfig.load(f"config/{scn}.json")
+    phases = [dict(p, rate_per_min=4) for p in base.to_dict()["traffic"]["phases"]]
+    cfg = base.with_overrides(traffic={"phases": phases, "seed": seed}, allocation={"parking": {"policy": policy}},
+                              simulation={"duration_s": 600})
+    return run_one(cfg, generate_requests(cfg), record_frames=False).metrics["journey_s"]["mean"]
+
+
+def test_adaptive_parking_learns_the_traffic_pattern():
+    """Up-peak: adaptive should gather the cars in the lobby like the lobby policy (and beat 'stay');
+    down-peak: it should spread them like the spread policy (and beat the lobby policy)."""
+    seeds = range(1, 5)
+    mean = lambda scn, pol: sum(_light(scn, pol, s) for s in seeds) / len(seeds)
+    up = {p: mean("morning_rush", p) for p in ("stay", "lobby", "adaptive")}
+    assert up["adaptive"] < up["stay"] * 0.85
+    assert up["adaptive"] <= up["lobby"] * 1.08
+    down = {p: mean("down_peak", p) for p in ("lobby", "spread", "adaptive")}
+    assert down["adaptive"] < down["lobby"] * 0.92
+    assert down["adaptive"] <= down["spread"] * 1.08
