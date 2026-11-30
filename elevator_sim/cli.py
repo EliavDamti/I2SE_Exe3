@@ -9,6 +9,7 @@ from .config import ConfigError, SimConfig
 from .allocators import make_allocator  # noqa: F401  (validates imports)
 from .config import ALGORITHMS
 from .io import write_requests
+from .protocol import ProtocolError
 from .outputs import write_all
 from .runner import compare, format_table, load_requests, run_one, summary_row
 from .traffic import generate_requests
@@ -55,7 +56,11 @@ def _apply_overrides(cfg: SimConfig, args) -> SimConfig:
 def cmd_run(args) -> int:
     cfg = _apply_overrides(_load(args.config), args)
     reqs = load_requests(cfg, args.requests)
-    result = run_one(cfg, reqs)
+    try:
+        result = run_one(cfg, reqs)
+    except (OSError, ProtocolError) as exc:
+        print(f"error: allocator failed: {exc}", file=sys.stderr)
+        return 3
     out = args.out or f"results/{cfg.meta.name}-{result.algorithm}"
     write_all(out, result, replay=not args.no_replay)
     print(format_table([summary_row(result.algorithm, result.metrics)]))

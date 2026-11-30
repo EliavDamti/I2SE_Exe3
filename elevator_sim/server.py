@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .config import ALGORITHMS, ConfigError, SimConfig
 from .io import RequestFormatError, parse_requests, requests_to_csv
+from .protocol import ProtocolError
 from .outputs import allocation_csv_text, replay_dict, stops_csv_text
 from .runner import compare, run_one, summary_row
 from .traffic import generate_requests
@@ -86,8 +87,8 @@ class Api:
         reqs = self._requests(body, cfg)
         try:
             result = run_one(cfg, reqs, algo)
-        except (ConnectionError, OSError, TimeoutError) as exc:
-            raise ApiError(502, f"Could not reach the ESP32 at {cfg.allocation.remote.host}:{cfg.allocation.remote.port} ({exc})")
+        except (ConnectionError, OSError, TimeoutError, ProtocolError) as exc:
+            raise ApiError(502, f"Could not use the ESP32 at {cfg.allocation.remote.host}:{cfg.allocation.remote.port} ({exc})")
         out = replay_dict(result)
         out["allocation_csv"] = allocation_csv_text(result)
         out["stops_csv"] = stops_csv_text(result)
@@ -104,8 +105,8 @@ class Api:
         reqs = self._requests(body, cfg)
         try:
             results = compare(cfg, reqs, algos)
-        except (ConnectionError, OSError, TimeoutError) as exc:
-            raise ApiError(502, f"Could not reach the ESP32 ({exc})")
+        except (ConnectionError, OSError, TimeoutError, ProtocolError) as exc:
+            raise ApiError(502, f"Could not use the ESP32 ({exc})")
         return {"requests": len(reqs), "rows": [summary_row(a, r.metrics) for a, r in results.items()]}
 
 
